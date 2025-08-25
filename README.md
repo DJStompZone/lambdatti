@@ -59,12 +59,13 @@ Maybe something meta and cheeky like "40% Valdezium"? I'll have to check my note
 ```bash
 git clone https://github.com/djstompzone/szbadge.git
 cd szbadge
+pip install .[dev]
 ```
 
 ### 1) Run inline harness
 
 ```bash
-python index.py
+szbadge-demo
 ```
 
 Generates `test.svg` next to the script.
@@ -72,8 +73,8 @@ Generates `test.svg` next to the script.
 ### 2) Local HTTP server (optional)
 
 ```bash
-pip install flask
-python local_server.py
+pip install szbadge[dev]
+szbadge-serve
 # Visit http://localhost:8080/badge/Sup/Dude?color=ff3e00
 ```
 
