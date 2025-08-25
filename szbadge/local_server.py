@@ -30,7 +30,7 @@ except ImportError as exc:
     raise
 
 try:
-    from szbadge.__main__ import lambda_handler
+    from szbadge.lambda_handler import lambda_handler
 except Exception as exc:
     print(f"Failed to import index.lambda_handler: {exc.__class__.__name__}: {exc}\nPlease install with pip and retry.", file=sys.stderr)
     raise

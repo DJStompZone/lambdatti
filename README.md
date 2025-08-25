@@ -126,7 +126,7 @@ zip -r code.zip index.py
 ### 3) Create function
 
 ```bash
-REGION=us-east-1
+REGION=us-east-2
 ROLE_ARN="arn:aws:iam::<ACCOUNT_ID>:role/szbadge-exec"
 
 aws lambda create-function \
