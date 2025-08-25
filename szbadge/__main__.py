@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import importlib.metadata
 
-from szbadge.lambda_handler import lambda_handler
+from szbadge.awslambda import lambda_handler
 
 version = {importlib.metadata.version("szbadge") or "dev"}
 

@@ -118,10 +118,10 @@ aws iam get-role --role-name szbadge-exec --query "Role.Arn" --output text
 ### 2) Package code
 
 ```bash
-zip -r code.zip index.py
+zip -r code.zip szbadge/lambda_handler.py szbadge/config.py szbadge/render.py szbadge/utils.py
 ```
 
-> Keep the deployment package minimal for fast cold starts. If your code lives in a package, zip only the files Lambda needs.
+> Keep the deployment package minimal for fast cold starts, zip only the files Lambda needs.
 
 ### 3) Create function
 
@@ -133,7 +133,7 @@ aws lambda create-function \
   --function-name szbadge \
   --runtime python3.12 \
   --role "$ROLE_ARN" \
-  --handler index.lambda_handler \
+  --handler awslambda.lambda_handler \
   --zip-file fileb://code.zip \
   --region $REGION
 ```
@@ -165,14 +165,15 @@ aws lambda get-function-url-config --function-name szbadge --region $REGION --qu
 ### 5) Test
 
 ```bash
-URL="https://<your-func-id>.lambda-url.us-east-1.on.aws"
-curl "$URL/badge/Sup/Dude?color=ff3e00" -o test.svg
+szbadge-test
 ```
 
 **Full‑params "“"Valdezium" badge (percent-encoding included):**
 
 ```bash
-curl "$URL/badge/40%25/Valdezium?color=dc143c&labelColor=b0b0b0&style=plastic&scale=3" -o valdezium.svg
+szbadge-serve
+# In browser or another terminal:
+curl "http://localhost:8080/badge/40%25/Valdezium?color=dc143c&labelColor=b0b0b0&style=plastic&scale=3" -o valdezium.svg
 ```
 
 ## Security
