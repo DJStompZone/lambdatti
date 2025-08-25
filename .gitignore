@@ -1,0 +1,17 @@
+*.svg
+__pycache__/
+*.py[cdio]
+poetry_cache/
+*.env
+dist/
+build/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
+.env
+.venv/
+venv/
+env/
