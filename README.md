@@ -73,18 +73,15 @@ Generates `test.svg` next to the script.
 ### 2) Local HTTP server (optional)
 
 ```bash
-pip install szbadge[dev]
 szbadge-serve
 # Visit http://localhost:8080/badge/Sup/Dude?color=ff3e00
 ```
 
-> You can also package as a module and run `python -m szbadge` if you’ve set that up.
+> You can also install with poetry and run `poetry run python -m szbadge` from the project directory
 
 ## Deploy to AWS Lambda
 
 ### 0) Prepare `trust.json` (assume role policy)
-
-> **Note:** IAM policy docs use version `2012-10-17`, not a date in the future.
 
 ```json
 {
@@ -102,24 +99,17 @@ szbadge-serve
 ### 1) Create role & attach basic execution
 
 ```bash
-aws iam create-role --role-name szbadge-exec \
-  --assume-role-policy-document file://trust.json
 
-aws iam attach-role-policy \
-  --role-name szbadge-exec \
-  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
-```
+export ROLE_NAME="szbadge-exec"
+aws iam create-role --role-name $ROLE_NAME --assume-role-policy-document file://trust.json
 
-Grab the role ARN (used below):
-
-```bash
-aws iam get-role --role-name szbadge-exec --query "Role.Arn" --output text
+aws iam attach-role-policy --role-name $ROLE_NAME --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
 ```
 
 ### 2) Package code
 
 ```bash
-zip -r code.zip szbadge/lambda_handler.py szbadge/config.py szbadge/render.py szbadge/utils.py
+zip -r code.zip szbadge/awslambda.py szbadge/config.py szbadge/render.py szbadge/utils.py
 ```
 
 > Keep the deployment package minimal for fast cold starts, zip only the files Lambda needs.
@@ -127,54 +117,48 @@ zip -r code.zip szbadge/lambda_handler.py szbadge/config.py szbadge/render.py sz
 ### 3) Create function
 
 ```bash
-REGION=us-east-2
-ROLE_ARN="arn:aws:iam::<ACCOUNT_ID>:role/szbadge-exec"
+export REGION=us-east-2
+export ROLE_NAME="szbadge-exec"
+export FUNCTION_NAME="szbadge"
+export ROLE_ARN=$(aws iam get-role --role-name $ROLE_NAME --query "Role.Arn" --output text)
 
-aws lambda create-function \
-  --function-name szbadge \
-  --runtime python3.12 \
-  --role "$ROLE_ARN" \
-  --handler awslambda.lambda_handler \
-  --zip-file fileb://code.zip \
-  --region $REGION
+aws lambda create-function --function-name "$FUNCTION_NAME" --runtime python3.12 --role "$ROLE_ARN" --handler awslambda.lambda_handler --zip-file fileb://code.zip --region "$REGION"
 ```
 
 ### 4) Create a public **Function URL**
 
 ```bash
-aws lambda create-function-url-config \
-  --function-name szbadge \
-  --auth-type NONE \
-  --region $REGION
+aws lambda create-function-url-config --function-name "$FUNCTION_NAME" --auth-type NONE --region "$REGION"
 
 # allow public invoke via Function URL
 aws lambda add-permission \
-  --function-name szbadge \
+  --function-name "$FUNCTION_NAME" \
   --statement-id FunctionURLAllowPublic \
   --action lambda:InvokeFunctionUrl \
   --principal "*" \
   --function-url-auth-type NONE \
-  --region $REGION
+  --region "$REGION"
 ```
 
 Fetch your URL:
 
 ```bash
-aws lambda get-function-url-config --function-name szbadge --region $REGION --query FunctionUrl --output text
+export FUNCTION_URL=$(aws lambda get-function-url-config --function-name "$FUNCTION_NAME" --region "$REGION" --query FunctionUrl --output text)
+echo "Your Function URL: $FUNCTION_URL"
 ```
 
-### 5) Test
+### 5) Testing
+
+- Simple "Sup Bro" badge
 
 ```bash
-szbadge-test
+curl "$FUNCTION_URL/badge/Sup/Bro" -o hello.svg
 ```
 
-**Full‑params "“"Valdezium" badge (percent-encoding included):**
+- Full‑params "Valdezium" badge
 
 ```bash
-szbadge-serve
-# In browser or another terminal:
-curl "http://localhost:8080/badge/40%25/Valdezium?color=dc143c&labelColor=b0b0b0&style=plastic&scale=3" -o valdezium.svg
+curl "$FUNCTION_URL/badge/40%25/Valdezium?color=dc143c&labelColor=b0b0b0&style=plastic&scale=3" -o valdezium.svg
 ```
 
 ## Security
