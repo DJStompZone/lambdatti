@@ -1,11 +1,5 @@
 """
-BadgeForge — a defensive, dependency-free text→SVG badge API for AWS Lambda.
-
-Overview
---------
-- Minimal surface area, strict validation, and clean separation of concerns.
-- No eval, no font metrics tables; SVG handles fitting via textLength.
-- Safe defaults and bounds to withstand goblin-grade fuzzing.
+SZBadge — a defensive, dependency-free text→SVG badge API for AWS Lambda.
 
 Routes
 ------
@@ -16,17 +10,20 @@ Routes
 
 Author: DJ Stomp <85457381+DJStompZone@users.noreply.github.com>
 License: MIT
-Repo: https://github.com/djstompzone/ill-do-this-later
+Repo: https://github.com/djstompzone/szbadge
+PyPi: https://pypi.org/project/szbadge/
 """
-
 from __future__ import annotations
 
+import importlib.metadata
 import json
 import logging
 import re
 from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 from urllib.parse import unquote_plus
+
+version = {importlib.metadata.version("szbadge") or "dev"}
 
 # -----------------------------------------------------------------------------
 # Config
@@ -192,8 +189,8 @@ class BadgeRenderer:
             f'    <rect width="{lw}" height="{geom.height}" fill="#{label_color}"/>\n'
             f'    <rect x="{lw}" width="{rw}" height="{geom.height}" fill="#{color}"/>\n'
             f'    <rect width="{total_w}" height="{geom.height}" fill="#{border}"/>\n'
-            f'    {f"<rect width=\"{lw}\" height=\"{geom.height}\"{label_grad}/>" if style == "plastic" else ""}\n'
-            f'    {f"<rect x=\"{lw}\" width=\"{rw}\" height=\"{geom.height}\"{right_grad}/>" if style == "plastic" else ""}\n'
+            f'    {f"<rect width={chr(34)}{lw}{chr(34)} height={chr(34)}{geom.height}{chr(34)}{label_grad}/>" if style == "plastic" else ""}\n'
+            f'    {f"<rect x={chr(34)}{lw}{chr(34)} width={chr(34)}{rw}{chr(34)} height={chr(34)}{geom.height}{chr(34)}{right_grad}/>" if style == "plastic" else ""}\n'
             f'  </g>\n'
             f'  <g fill="#{text_color}" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="{geom.font_size}">\n'
             f'    <text x="{geom.pad_x}" y="{label_y}" textLength="{label_text_len}" lengthAdjust="spacingAndGlyphs">{label_esc}</text>\n'
@@ -279,7 +276,8 @@ def lambda_handler(event, context):
 # development harness
 # -----------------------------------------------------------------------------
 
-if __name__ == "__main__":
+def main():
+    print(f"SZBadge version {version}")
     event = {
         "rawPath": "/badge/Henlo/Mundo",
         "queryStringParameters": {
@@ -297,3 +295,6 @@ if __name__ == "__main__":
         with open("test.svg", "w", encoding="utf-8") as fp:
             fp.write(body)
         print("Wrote test.svg")
+
+if __name__ == "__main__":
+    main()

@@ -1,18 +1,28 @@
 [project]
-name = "lambdatti"
-version = "0.1.0"
-description = ""
+name = "szbadge"
+version = "1.0.2"
+description = "A defensive, dependency-free text->SVG badge API for AWS Lambda"
 authors = [
     {name = "DJ Stomp",email = "85457381+DJStompZone@users.noreply.github.com"}
 ]
+license = {text = "MIT"}
+repository = "https://github.com/djstompzone/szbadge"
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = [
-]
+requires-python = ">=3.12,<4.0"
+dependencies = []
+optional-dependencies = { dev = ["flask>=3.1.0,<3.2.0", "awscli>=1.42.11,<1.42.21"] }
 
 [tool.poetry]
-packages = [{include = "lambdatti", from = "src"}]
+packages = [{include = "szbadge"}, {include = "tests"}]
 
+[project.scripts]
+szbadge-serve = "szbadge.local_server:main"
+szbadge-demo  = "szbadge.__main__:main"
+szbadge-test  = "tests.test:run_test"
+
+[tool.poetry.group.dev.dependencies]
+flask = "^3.1.2"
+awscli = "^1.42.16"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
